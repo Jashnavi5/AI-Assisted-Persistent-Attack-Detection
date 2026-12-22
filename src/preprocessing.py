@@ -1,31 +1,28 @@
-import os
-import cv2
+import pandas as pd
 
-def load_image(image_path):
-    if not os.path.exists(image_path):
-        print("Image not found:", image_path)
-        return None
-
-    image = cv2.imread(image_path)
-
-    if image is None:
-        print("Unable to read image")
-        return None
-
-    return image
+def load_dataset(file_path):
+    data = pd.read_csv(file_path)
+    return data
 
 
-def resize_image(image, size=(256, 256)):
-    return cv2.resize(image, size)
+def clean_dataset(data):
+    # Remove duplicate records
+    data = data.drop_duplicates()
+
+    # Replace infinite values
+    data = data.replace([float("inf"), float("-inf")], 0)
+
+    # Remove rows containing missing values
+    data = data.dropna()
+
+    return data
 
 
-def preprocess_image(image_path):
-    image = load_image(image_path)
+def preprocess_dataset(file_path):
+    data = load_dataset(file_path)
+    data = clean_dataset(data)
 
-    if image is None:
-        return None
+    print("Dataset preprocessing completed")
+    print("Dataset shape:", data.shape)
 
-    image = resize_image(image)
-    image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-
-    return image
+    return data
