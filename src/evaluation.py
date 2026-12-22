@@ -1,3 +1,4 @@
+
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
@@ -24,10 +25,10 @@ def evaluate_model(y_test, predictions):
         y_test, predictions, zero_division=0
     )
 
-    print("Model Evaluation Results")
+    print("\nMODEL EVALUATION RESULTS")
     print("------------------------")
 
-    print("Accuracy:", accuracy * 100, "%")
+    print("Accuracy:", accuracy)
     print("Precision:", precision)
     print("Recall:", recall)
     print("F1 Score:", f1)
