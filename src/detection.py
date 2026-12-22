@@ -1,34 +1,27 @@
-from src.preprocessing import preprocess_image
-from src.feature_extraction import extract_features
+
+import pandas as pd
 from src.model import load_model
 
-def detect_image(image_path):
 
-    # Preprocess image
-    image = preprocess_image(image_path)
-
-    if image is None:
-        return "Unable to process image"
-
-    # Extract image features
-    features = extract_features(image)
-
-    if features is None:
-        return "Feature extraction failed"
+def detect_attack(network_data):
 
     # Load trained model
     model = load_model()
 
     if model is None:
-        return "Trained model not found"
+        print("Trained model not found")
+        return None
 
-    # Predict image
-    prediction = model.predict([features])[0]
+    # Convert input into DataFrame
+    data = pd.DataFrame([network_data])
+
+    # Predict network traffic
+    prediction = model.predict(data)[0]
 
     if prediction == 1:
-        result = "Tampered Image"
+        result = "Attack Detected"
     else:
-        result = "Authentic Image"
+        result = "Normal Traffic"
 
     print("Detection Result:", result)
 
