@@ -1,34 +1,26 @@
-import cv2
-import numpy as np
+import pandas as pd
 
-def extract_features(image):
+def extract_features(data):
 
-    if image is None:
-        return None
+    # Select numerical network features
+    features = data.select_dtypes(
+        include=["int64", "float64"]
+    )
 
-    features = []
+    # Remove target columns if present
+    features = features.drop(
+        columns=["Label"],
+        errors="ignore"
+    )
 
-    # Colour features
-    mean_color = np.mean(image, axis=(0, 1))
-    std_color = np.std(image, axis=(0, 1))
+    return features
 
-    features.extend(mean_color)
-    features.extend(std_color)
 
-    # Convert image to grayscale
-    gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
+def extract_labels(data):
 
-    # Brightness feature
-    brightness = np.mean(gray)
-    features.append(brightness)
+    if "Label" not in data.columns:
+        raise ValueError("Label column not found")
 
-    # Texture feature
-    texture = np.std(gray)
-    features.append(texture)
+    labels = data["Label"]
 
-    # Edge detection
-    edges = cv2.Canny(gray, 100, 200)
-    edge_density = np.mean(edges > 0)
-    features.append(edge_density)
-
-    return np.array(features)
+    return labels
