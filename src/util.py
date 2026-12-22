@@ -1,31 +1,46 @@
 import os
+import pandas as pd
+
 
 def create_folder(folder_path):
+
     if not os.path.exists(folder_path):
         os.makedirs(folder_path)
         print("Folder created:", folder_path)
-    else:
-        print("Folder already exists:", folder_path)
 
 
-def get_image_files(folder_path):
+def load_csv(file_path):
 
-    image_extensions = (".jpg", ".jpeg", ".png", ".bmp")
+    if not os.path.exists(file_path):
+        raise FileNotFoundError(
+            f"Dataset not found: {file_path}"
+        )
 
-    if not os.path.exists(folder_path):
-        print("Folder not found")
-        return []
+    data = pd.read_csv(file_path)
 
-    image_files = []
-
-    for file in os.listdir(folder_path):
-        if file.lower().endswith(image_extensions):
-            image_files.append(
-                os.path.join(folder_path, file)
-            )
-
-    return image_files
+    return data
 
 
-def check_file_exists(file_path):
-    return os.path.isfile(file_path)
+def get_dataset_info(data):
+
+    print("\nDATASET INFORMATION")
+    print("-------------------")
+
+    print("Total rows:", data.shape[0])
+    print("Total columns:", data.shape[1])
+
+    print("\nColumn names:")
+    print(data.columns.tolist())
+
+    print("\nMissing values:")
+    print(data.isnull().sum().sum())
+
+    print("\nDataset preview:")
+    print(data.head())
+
+
+def save_results(results, file_path):
+
+    results.to_csv(file_path, index=False)
+
+    print("Results saved successfully")
